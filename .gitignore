@@ -1,0 +1,17 @@
+# ── Secretos: NUNCA al repositorio ─────────────────────────────
+# Clave privada de Gemini (copiar config.local.example.php → config.local.php)
+/config/config.local.php
+.env
+
+# ── Archivos de entrega y respaldo (se generan aparte) ─────────
+/entrega/
+*.zip
+
+# ── Datos subidos por los usuarios / temporales ───────────────
+/uploads/*
+!/uploads/.gitkeep
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

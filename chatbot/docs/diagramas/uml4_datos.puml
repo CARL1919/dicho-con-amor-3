@@ -1,0 +1,58 @@
+@startuml uml4_datos
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #8B2C42
+skinparam nodesep 25
+skinparam ranksep 45
+hide empty members
+skinparam class {
+ BackgroundColor #FCF7F2
+ BorderColor #8B2C42
+}
+left to right direction
+interface RepositorioProductos <<Repository>> {
+  +buscar(texto, limite): array
+  +porIds(ids): array
+}
+interface CatalogoProductos {
+  +categorias(): array
+  +filtrar(filtro): array
+}
+class RepositorioProductosPDO
+class RepositorioMemoria
+interface RepositorioPedidos <<Repository>> {
+  +buscarVerificado(id, ultimos4): ?Pedido
+}
+class RepositorioPedidosPDO
+class RepositorioPedidosMemoria
+interface RepositorioPromociones <<Repository>> {
+  +vigentes(): array
+}
+class RepositorioPromocionesPDO
+class RepositorioPromocionesMemoria
+interface RegistroMensajes {
+  +registrar(mensaje, respuesta, pagina, tiempoMs): ?int
+  +valorar(id, util): bool
+}
+class RegistroMensajesPDO
+class RegistroMensajesMemoria
+interface ConfiguracionTienda {
+  +valor(clave): string
+}
+class ConfiguracionPDO
+class ConfiguracionMemoria
+RepositorioProductos <|.. RepositorioProductosPDO
+CatalogoProductos <|.. RepositorioProductosPDO
+RepositorioProductos <|.. RepositorioMemoria
+CatalogoProductos <|.. RepositorioMemoria
+RepositorioPedidos <|.. RepositorioPedidosPDO
+RepositorioPedidos <|.. RepositorioPedidosMemoria
+RepositorioPromociones <|.. RepositorioPromocionesPDO
+RepositorioPromociones <|.. RepositorioPromocionesMemoria
+RegistroMensajes <|.. RegistroMensajesPDO
+RegistroMensajes <|.. RegistroMensajesMemoria
+ConfiguracionTienda <|.. ConfiguracionPDO
+ConfiguracionTienda <|.. ConfiguracionMemoria
+
+@enduml

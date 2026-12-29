@@ -1,0 +1,31 @@
+@startuml fig1_integracion
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam ArrowColor #2E5597
+skinparam rectangle {
+  BackgroundColor #EAF0F8
+  BorderColor #2E5597
+}
+title Figura 1. Integración del chatbot con la tienda, la base de datos y Gemini
+
+actor "Cliente" as C
+rectangle "Widget del chat\n(includes/chatbot_widget.php)" as W
+rectangle "api/chatbot.php\n(raíz de composición)" as API
+rectangle "ChatbotFachada" as F
+database "MariaDB: dicho_con_amor\nproductos · pedidos\npromociones · configuracion" as DB
+database "chatbot_mensajes" as LOG
+cloud "Google Gemini API" as G
+rectangle "Panel admin\n(admin/chatbot.php)" as ADM
+rectangle "WhatsApp de la tienda" as WA
+
+C --> W
+W --> API : POST JSON + CSRF
+API --> F
+F --> DB : datos reales (PDO)
+F --> G : solo consultas libres
+F --> LOG : registro anónimo
+LOG --> ADM
+F ..> WA : derivación
+@enduml

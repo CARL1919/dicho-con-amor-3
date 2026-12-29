@@ -1,0 +1,57 @@
+@startuml uml5_servicios
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #8B2C42
+skinparam nodesep 25
+skinparam ranksep 45
+hide empty members
+skinparam class {
+ BackgroundColor #FCF7F2
+ BorderColor #8B2C42
+}
+left to right direction
+interface Limitador <<Strategy>> {
+  +permitir(clave): bool
+}
+class LimitadorSesion
+class LimitadorArchivo
+class LimitadorMemoria
+class LimitadorCompuesto <<Composite>> {
+  -limitadores: array
+  +permitir(clave): bool
+}
+interface AlmacenConversacion {
+  +cargar(): Conversacion
+  +guardar(conversacion): void
+}
+class AlmacenConversacionSesion
+class AlmacenConversacionMemoria
+interface Carrito {
+  +resumen(): ResumenCarrito
+}
+class CarritoSesion
+class CarritoMemoria
+interface Reloj {
+  +ahora(): DateTimeImmutable
+}
+class RelojSistema
+class RelojFijo
+interface Enlaces {
+  +whatsapp(texto): ?string
+  +tienda(ruta): string
+}
+class EnlacesTienda
+Limitador <|.. LimitadorSesion
+Limitador <|.. LimitadorArchivo
+Limitador <|.. LimitadorMemoria
+Limitador <|.. LimitadorCompuesto
+AlmacenConversacion <|.. AlmacenConversacionSesion
+AlmacenConversacion <|.. AlmacenConversacionMemoria
+Carrito <|.. CarritoSesion
+Carrito <|.. CarritoMemoria
+Reloj <|.. RelojSistema
+Reloj <|.. RelojFijo
+Enlaces <|.. EnlacesTienda
+LimitadorCompuesto o--> "1..*" Limitador
+@enduml

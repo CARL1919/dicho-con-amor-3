@@ -1,0 +1,44 @@
+@startuml fig2_capas
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #2E5597
+skinparam packageStyle rectangle
+skinparam rectangle {
+  BackgroundColor #EAF0F8
+  BorderColor #2E5597
+}
+title Figura 2. Arquitectura por capas
+
+package "1. Presentación" {
+  rectangle "Widget JS\n(textContent)" as W
+  rectangle "api/chatbot.php\nraíz de composición" as API
+  rectangle "admin/chatbot.php\n(analítica)" as ADM
+}
+package "2. Aplicación" {
+  rectangle "ChatbotFachada" as F
+  rectangle "FabricaCadena\nConstructorCadena" as FC
+  rectangle "PresentadorRespuesta" as PR
+}
+package "3. Dominio (no depende de nada externo)" {
+  rectangle "Mensaje · Respuesta · Producto\nConversacion · Intencion (enum)" as VO
+  rectangle "14 interfaces\n(Contratos)" as I
+  rectangle "19 manejadores\n(cadena)" as M
+}
+package "4. Infraestructura (intercambiable)" {
+  rectangle "GeminiAdapter\nClienteHttpCurl" as G
+  rectangle "Repositorios PDO\n(MariaDB)" as R
+  rectangle "Sesión · Limitadores\nReloj · Enlaces" as S
+}
+
+W --> API
+API --> F
+F --> FC
+F --> PR
+FC --> M
+M --> I
+M --> VO
+G ..|> I
+R ..|> I
+S ..|> I
+@enduml

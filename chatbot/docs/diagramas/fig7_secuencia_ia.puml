@@ -1,0 +1,46 @@
+@startuml fig7_secuencia_ia
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #2E5597
+skinparam sequence {
+  ParticipantBackgroundColor #EAF0F8
+  ParticipantBorderColor #2E5597
+  LifeLineBorderColor #2E5597
+}
+hide footbox
+skinparam maxMessageSize 130
+skinparam ParticipantPadding 4
+skinparam BoxPadding 4
+title Figura 7. Secuencia de una consulta resuelta con IA
+
+actor Cliente as C
+participant "Widget JS" as W
+participant "api/chatbot.php" as API
+participant "Chatbot\nFachada" as F
+participant "Manejadores\nde reglas" as H
+participant ManejadorIA as IA
+participant "Constructor\nContextoIA" as CTX
+participant "Repositorio\nProductosPDO" as DB
+participant GeminiAdapter as G
+
+C -> W : «¿qué diferencia hay entre\nel ramo de rosas y el de girasoles?»
+W -> API : POST {mensaje} + X-CSRF-Token
+API -> API : csrfCheck(), máx. 20 000 bytes,\narma dependencias
+API -> F : conversar(texto, pagina, productoId)
+F -> F : Limitador.permitir()\nMensaje::deCliente()\nclasificar → compleja
+F -> H : manejar(mensaje, conversacion)
+H -> IA : ninguna regla la atiende:\nsiguiente.manejar()
+IA -> IA : cuota.permitir('ia')
+IA -> CTX : construir(mensaje, conversacion)
+CTX -> DB : buscar("rosas girasoles")\nSQL preparado
+DB --> CTX : Producto[] (precio y stock reales)
+IA -> G : responder(SolicitudIA)
+G -> G : POST a Gemini\n(clave en x-goog-api-key)
+G --> IA : RespuestaIA {texto, productos_ids}
+IA -> IA : descarta IDs que no\nestaban en el contexto
+IA --> F : Respuesta (origen = ia)
+F -> F : guarda conversación,\nregistra (enmascarado)
+F --> API : ResultadoConversacion
+API --> W : JSON {texto, productos, botones, id}
+W --> C : burbuja y tarjetas (textContent)
+@enduml

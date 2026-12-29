@@ -1,0 +1,70 @@
+@startuml uml2_aplicacion
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #8B2C42
+skinparam nodesep 25
+skinparam ranksep 45
+hide empty members
+skinparam class {
+ BackgroundColor #FCF7F2
+ BorderColor #8B2C42
+}
+
+class FabricaCadena <<Factory>> {
+  +{static} crear(s): Manejador
+}
+class ConstructorCadena <<Builder>> {
+  -eslabones: array
+  +agregar(manejador): ConstructorCadena
+  +construir(): Manejador
+}
+class ChatbotFachada <<Facade>> {
+  -cadena: Manejador
+  -almacen: AlmacenConversacion
+  -registro: RegistroMensajes
+  -limitador: Limitador
+  -claveCliente: string
+  -clasificador: ClasificadorConsulta
+  +conversar(texto, pagina, productoId): ResultadoConversacion
+  +reiniciar(): void
+  +valorar(idRegistro, util): bool
+}
+class ServiciosTienda
+interface Manejador {
+  +establecerSiguiente(siguiente): Manejador
+  +manejar(mensaje, conversacion): ?Respuesta
+}
+interface AlmacenConversacion {
+  +cargar(): Conversacion
+  +guardar(conversacion): void
+}
+interface RegistroMensajes {
+  +registrar(mensaje, respuesta, pagina, tiempoMs): ?int
+  +valorar(id, util): bool
+}
+interface Limitador {
+  +permitir(clave): bool
+}
+class ResultadoConversacion {
+  +respuesta: Respuesta
+  +idRegistro: ?int
+  +limitado: bool
+}
+class PresentadorRespuesta {
+  -enlaces: Enlaces
+  +aArreglo(r, idRegistro): array
+}
+class Respuesta
+ChatbotFachada --> Manejador
+ChatbotFachada --> AlmacenConversacion
+ChatbotFachada --> RegistroMensajes
+ChatbotFachada --> Limitador
+ServiciosTienda --> Limitador
+ResultadoConversacion --> Respuesta
+FabricaCadena ..> ConstructorCadena : usa
+FabricaCadena ..> ServiciosTienda : recibe
+ConstructorCadena ..> Manejador : enlaza
+ChatbotFachada ..> ResultadoConversacion : devuelve
+PresentadorRespuesta ..> Respuesta : convierte a JSON
+@enduml

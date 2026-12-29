@@ -1,0 +1,184 @@
+@startuml uml6_dominio
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #8B2C42
+skinparam nodesep 25
+skinparam ranksep 45
+hide empty members
+skinparam class {
+ BackgroundColor #FCF7F2
+ BorderColor #8B2C42
+}
+
+class Mensaje {
+  -texto: string
+  -normalizado: string
+  -complejo: bool
+  +{static} deCliente(texto): Mensaje
+  +{static} apertura(): Mensaje
+  +marcadoComoComplejo(complejo): Mensaje
+  +texto(): string
+  +normalizado(): string
+  +esApertura(): bool
+  +esComplejo(): bool
+  +esBoton(etiqueta): bool
+  +esBotonDelMenu(): bool
+  +contieneAlguna(frases): bool
+  +cantidadPalabras(): int
+}
+class Conversacion {
+  -turnos: array
+  -productosRecientes: array
+  -flujo: ?EstadoFlujo
+  -pagina: string
+  -productoEnPantalla: int
+  -maxTurnos: int
+  +ubicarEn(pagina, productoId): void
+  +pagina(): string
+  +productoEnPantalla(): int
+  +registrar(mensaje, respuesta): void
+  +turnos(): array
+  +cantidadTurnos(): int
+  +productosRecientes(): array
+  +flujo(): ?EstadoFlujo
+  +tieneFlujo(tipo): bool
+  +iniciarFlujo(tipo, paso, datos): void
+  +terminarFlujo(): void
+  +aArreglo(): array
+  +{static} desdeArreglo(datos, maxTurnos): Conversacion
+}
+class EstadoFlujo {
+  +tipo: string
+  +paso: string
+  +datos: array
+  +aArreglo(): array
+  +{static} desdeArreglo(d): ?EstadoFlujo
+}
+class Respuesta {
+  +texto: string
+  +origen: Origen
+  +intencion: ?Intencion
+  +productos: array
+  +enlace: ?Enlace
+  +botones: array
+  +motor: ?string
+  +mensajeSensible: bool
+  +{static} texto(texto, origen): Respuesta
+  +conProductos(productos): Respuesta
+  +conEnlace(texto, url): Respuesta
+  +conBotones(botones): Respuesta
+  +conIntencion(intencion): Respuesta
+  +conIntencionSiFalta(intencion): Respuesta
+  +conMotor(motor): Respuesta
+  +comoMensajeSensible(): Respuesta
+  +idsProductos(): array
+}
+class Producto {
+  +id: int
+  +nombre: string
+  +precio: float
+  +precioOferta: ?float
+  +stock: int
+  +descripcion: string
+  +categoria: string
+  +imagen: string
+  +enOferta(): bool
+  +precioVigente(): float
+  +agotado(): bool
+  +disponibilidad(): string
+  +describir(): string
+  +aContextoIA(): array
+}
+class Categoria {
+  +id: int
+  +nombre: string
+  +totalProductos: int
+  +esMencionadaEn(m): bool
+}
+class Pedido {
+  +id: int
+  +cliente: string
+  +estado: string
+  +total: float
+  +fecha: DateTimeImmutable
+  +items: array
+  +nombreCorto(): string
+  +estadoLegible(): array
+}
+class Promocion {
+  +nombre: string
+  +codigo: ?string
+  +tipo: string
+  +valor: float
+  +montoMinimo: float
+  +describir(): string
+}
+class FiltroProductos {
+  +precioMin: ?float
+  +precioMax: ?float
+  +categoriaId: ?int
+  +palabras: array
+  +slugs: array
+  +soloOferta: bool
+  +soloDisponibles: bool
+  +limite: int
+  +{static} destacados(limite): FiltroProductos
+  +{static} enOferta(limite): FiltroProductos
+  +{static} deCategoria(categoriaId, limite): FiltroProductos
+  +{static} porSlugs(slugs): FiltroProductos
+  +{static} paraRegalo(min, max, categoriaId, palabrasOcasion, limite): FiltroProductos
+  +sinCategoria(): FiltroProductos
+  +sinRangoDePrecio(): FiltroProductos
+  +acepta(p, categoriaDelProducto, slug): bool
+}
+class ResumenCarrito {
+  +items: array
+  +subtotal: float
+  +estaVacio(): bool
+  +faltaPara(monto): float
+  +aContextoIA(): array
+}
+enum Intencion {
+  SALUDO
+  ASESOR
+  DESPEDIDA
+  PEDIDO
+  RECOMENDADOR
+  PELUCHES
+  HORARIO
+  UBICACION
+  PAGO
+  DELIVERY
+  COMO_COMPRAR
+  PROMOCIONES
+  CATALOGO
+  CATEGORIA
+  STOCK
+  CONSULTA_IA
+  IA_DERIVADA
+  BUSQUEDA
+  SIN_RESPUESTA
+  CANCELAR
+  LIMITE
+  ENTRADA_INVALIDA
+}
+enum Origen {
+  REGLAS
+  IA
+  BUSQUEDA
+  RESPALDO
+  ERROR
+}
+class Enlace {
+  +texto: string
+  +url: string
+}
+Conversacion --> EstadoFlujo
+Respuesta --> Origen
+Respuesta --> Intencion
+Respuesta --> Enlace
+Respuesta o--> "0..*" Producto
+Conversacion ..> Mensaje : registra
+Conversacion ..> Respuesta : registra
+@enduml
